@@ -29,6 +29,10 @@ export function FieldControl({ f, value, onChange }: { f: FieldDef; value: unkno
   switch (f.type) {
     case "text": case "url":
       return <div className="field">{label}<input id={id} className="input" type="text" inputMode={f.type === "url" ? "url" : undefined} maxLength={f.max} placeholder={f.placeholder} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} aria-describedby={f.hint ? `${id}-h` : undefined} />{hint}</div>;
+    case "color": {
+      const v = (value as string) || "";
+      return <div className="field">{label}<div className="flex items-center gap-3"><input id={id} type="color" className="h-11 w-16 cursor-pointer rounded-lg border border-line bg-transparent p-1" value={/^#[0-9a-f]{6}$/i.test(v) ? v : "#f0a95b"} onChange={(e) => onChange(e.target.value)} /><input className="input" type="text" maxLength={7} placeholder="#f0a95b" value={v} onChange={(e) => onChange(e.target.value)} aria-label={`${f.label} hex`} />{v && <button type="button" className="btn btn-sm" onClick={() => onChange("")}>Reset</button>}</div>{hint}</div>;
+    }
     case "textarea":
       return <div className="field">{label}<textarea id={id} className="textarea" rows={f.rows ?? 4} maxLength={f.max} placeholder={f.placeholder} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} aria-describedby={f.hint ? `${id}-h` : undefined} />{hint}</div>;
     case "number":

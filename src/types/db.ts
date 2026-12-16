@@ -63,3 +63,7 @@ export interface ContactSettings { email: string; phone: string; whatsapp: strin
 export interface FooterSettings { text: string; show_social: boolean }
 export interface QuoteSettings { disclaimer: string; exclusions: string; notify_note: string }
 export type NavSettings = Record<string, boolean>;
+export interface AppearanceSettings { accent: string; motion: "fast" | "normal" | "off"; short_copy: boolean; scene_enabled: boolean; scene_text: string; scene_density: "high" | "medium" | "low"; intro: boolean; cursor: boolean; smooth_scroll: boolean }
+export interface HomeUiSettings { show_roles: boolean; show_marquee: boolean; show_stats: boolean; stat_projects: string; stat_services: string; stat_skills: string; stat_recognitions: string; h_capabilities: string; h_work: string; h_achievements: string; h_services: string; roles: string[] }
+export type PageSettings = Record<string, string>;
+export type LabelSettings = Record<string, string>;

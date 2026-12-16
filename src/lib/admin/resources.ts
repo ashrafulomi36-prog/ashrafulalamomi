@@ -1,6 +1,6 @@
 /** Shared (server + client safe) definitions that drive the admin forms AND server-side validation. */
 
-export type FieldType = "text" | "textarea" | "number" | "bool" | "select" | "tags" | "lines" | "image" | "url" | "objects" | "flags";
+export type FieldType = "text" | "textarea" | "number" | "bool" | "select" | "tags" | "lines" | "image" | "url" | "objects" | "flags" | "color";
 
 export interface FieldDef {
   key: string; label: string; type: FieldType;
@@ -243,6 +243,45 @@ export const SETTINGS: Record<string, { label: string; fields: FieldDef[] }> = {
   ] },
   footer: { label: "Footer", fields: [{ key: "text", label: "Footer text", type: "textarea", rows: 2, max: 300 }, { key: "show_social", label: "Show social links in footer", type: "bool" }] },
   nav: { label: "Navigation visibility", fields: [{ key: "work", label: "Work", type: "bool", half: true }, { key: "services", label: "Services", type: "bool", half: true }, { key: "pricing", label: "Pricing", type: "bool", half: true }, { key: "quote", label: "Quote", type: "bool", half: true }, { key: "about", label: "About", type: "bool", half: true }, { key: "contact", label: "Contact", type: "bool", half: true }] },
+  appearance: { label: "Look & motion", fields: [
+    { key: "accent", label: "Accent colour", type: "color", half: true, hint: "Buttons, highlights and the 3D particles. Leave empty for the default amber." },
+    { key: "motion", label: "Animation speed", type: "select", half: true, options: [{ value: "fast", label: "Fast (recommended)" }, { value: "normal", label: "Normal (slower)" }, { value: "off", label: "Off (no animations)" }] },
+    { key: "short_copy", label: "Short-text mode (trims long descriptions on the public site)", type: "bool" },
+    { key: "scene_enabled", label: "3D particle background", type: "bool" },
+    { key: "scene_text", label: "Word formed by the particles (hero)", type: "text", half: true, max: 5, placeholder: "OMI" },
+    { key: "scene_density", label: "Particle amount", type: "select", half: true, options: [{ value: "high", label: "High" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low (fastest)" }] },
+    { key: "intro", label: "Intro curtain on first visit", type: "bool" },
+    { key: "cursor", label: "Custom cursor (desktop)", type: "bool" },
+    { key: "smooth_scroll", label: "Smooth inertial scrolling", type: "bool" },
+  ] },
+  home_ui: { label: "Home page layout", fields: [
+    { key: "show_roles", label: "Show animated role line in hero", type: "bool" },
+    { key: "show_marquee", label: "Show scrolling skills banner", type: "bool" },
+    { key: "show_stats", label: "Show numbers strip", type: "bool" },
+    { key: "stat_projects", label: "Numbers: projects label", type: "text", half: true, max: 30, placeholder: "Projects" },
+    { key: "stat_services", label: "Numbers: services label", type: "text", half: true, max: 30, placeholder: "Services" },
+    { key: "stat_skills", label: "Numbers: skills label", type: "text", half: true, max: 30, placeholder: "Skills" },
+    { key: "stat_recognitions", label: "Numbers: recognitions label", type: "text", half: true, max: 30, placeholder: "Recognitions" },
+    { key: "h_capabilities", label: "Heading: capabilities", type: "text", half: true, max: 60, placeholder: "What I do best" },
+    { key: "h_work", label: "Heading: projects", type: "text", half: true, max: 60, placeholder: "Products I’ve built" },
+    { key: "h_achievements", label: "Heading: achievements", type: "text", half: true, max: 60, placeholder: "Selected achievements" },
+    { key: "h_services", label: "Heading: services", type: "text", half: true, max: 60, placeholder: "How I can help" },
+    { key: "roles", label: "Hero role line (one per line)", type: "lines", hint: "Cycles through these. Defaults to your three roles." },
+  ] },
+  pages: { label: "Page headings", fields: [
+    { key: "work_title", label: "Work: title", type: "text", half: true, max: 120 }, { key: "work_intro", label: "Work: intro", type: "text", half: true, max: 200 },
+    { key: "services_title", label: "Services: title", type: "text", half: true, max: 120 }, { key: "services_intro", label: "Services: intro", type: "text", half: true, max: 200 },
+    { key: "pricing_title", label: "Pricing: title", type: "text", half: true, max: 120 }, { key: "pricing_intro", label: "Pricing: intro", type: "text", half: true, max: 200 },
+    { key: "quote_title", label: "Quote: title", type: "text", half: true, max: 120 }, { key: "quote_intro", label: "Quote: intro", type: "text", half: true, max: 200 },
+    { key: "about_title", label: "About: title", type: "text", half: true, max: 120 }, { key: "about_intro", label: "About: intro", type: "text", half: true, max: 200 },
+    { key: "contact_title", label: "Contact: title", type: "text", half: true, max: 120 }, { key: "contact_intro_short", label: "Contact: intro", type: "text", half: true, max: 200 },
+  ] },
+  labels: { label: "Menu labels", fields: [
+    { key: "work", label: "Work", type: "text", half: true, max: 24 }, { key: "services", label: "Services", type: "text", half: true, max: 24 },
+    { key: "pricing", label: "Pricing", type: "text", half: true, max: 24 }, { key: "quote", label: "Quote", type: "text", half: true, max: 24 },
+    { key: "about", label: "About", type: "text", half: true, max: 24 }, { key: "contact", label: "Contact", type: "text", half: true, max: 24 },
+    { key: "cta", label: "Header button", type: "text", half: true, max: 30, placeholder: "Get a quote" },
+  ] },
   quote: { label: "Quotation wording", fields: [
     { key: "disclaimer", label: "Estimate disclaimer", type: "textarea", rows: 2, max: 500 }, { key: "exclusions", label: "Exclusions notice (hosting, domain, third-party)", type: "textarea", rows: 3, max: 800 }, { key: "notify_note", label: "Confirmation message after submission", type: "textarea", rows: 2, max: 400 },
   ] },

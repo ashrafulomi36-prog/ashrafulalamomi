@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import type {
   About, Achievement, Category, ContactSettings, CvDoc, Education, Faq, Feature, FooterSettings, GeneralSettings,
-  Homepage, Maintenance, NavSettings, Package, Project, QuoteSettings, Rule, Service, Skill, Testimonial,
+  AppearanceSettings, HomeUiSettings, LabelSettings, PageSettings, Homepage, Maintenance, NavSettings, Package, Project, QuoteSettings, Rule, Service, Skill, Testimonial,
 } from "@/types/db";
 
 export const CONTENT_TAG = "content";
@@ -48,6 +48,10 @@ function buildSettings(rows: { key: string; value: Record<string, unknown> }[]) 
     contact: { ...DEFAULT_CONTACT, ...(m.contact as object) } as ContactSettings,
     footer: { text: "", show_social: true, ...(m.footer as object) } as FooterSettings,
     nav: { work: true, services: true, pricing: true, quote: true, about: true, contact: true, ...(m.nav as object) } as NavSettings,
+    appearance: { accent: "", motion: "fast", short_copy: true, scene_enabled: true, scene_text: "OMI", scene_density: "high", intro: true, cursor: true, smooth_scroll: true, ...(m.appearance as object) } as AppearanceSettings,
+    home_ui: { show_roles: true, show_marquee: true, show_stats: true, stat_projects: "", stat_services: "", stat_skills: "", stat_recognitions: "", h_capabilities: "", h_work: "", h_achievements: "", h_services: "", roles: [], ...(m.home_ui as object) } as HomeUiSettings,
+    pages: { ...(m.pages as object) } as PageSettings,
+    labels: { ...(m.labels as object) } as LabelSettings,
     quote: { disclaimer: "", exclusions: "", notify_note: "", ...(m.quote as object) } as QuoteSettings,
   };
 }

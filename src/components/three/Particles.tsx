@@ -9,6 +9,7 @@ const VERT = /* glsl */ `
 uniform float uTime, uMorph, uSize, uPR, uDim;
 uniform vec2 uMouse;
 uniform float uLight;
+uniform vec3 uAccent;
 attribute vec3 pA, pB, pC, pD;
 attribute vec4 aRand;
 varying vec3 vColor;
@@ -46,7 +47,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uSize * uPR * (0.55 + aRand.z * 0.95) * (1. + push * 1.6) * (1. + dust * 0.8) / -mv.z * 10.;
 
-  vec3 amber = mix(vec3(.94, .66, .36), vec3(.71, .33, .05), uLight);
+  vec3 amber = mix(uAccent, uAccent * .72, uLight);
   vec3 violet = mix(vec3(.55, .48, 1.), vec3(.29, .25, .82), uLight);
   vec3 cyan = mix(vec3(.3, .8, .95), vec3(.04, .48, .6), uLight);
   vec3 c = mix(amber, violet, smoothstep(.2, .8, aRand.x));
@@ -67,16 +68,18 @@ void main() {
 const ROUTE_MORPH: Record<string, number> = { work: 2, services: 1, pricing: 2, quote: 3, about: 0, contact: 3 };
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
-export function Particles({ count }: { count: number }) {
+export function Particles({ count, text, accent }: { count: number; text: string; accent: [number, number, number] }) {
   const viewport = useThree((t) => t.viewport);
   const group = useRef<THREE.Group>(null);
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const shapes = useMemo(() => buildShapes(count), [count]);
+  const shapes = useMemo(() => buildShapes(count, text), [count, text]);
   const st = useRef({ morph: 0, dim: 1, offX: 0, rotY: 0, offY: 0, idle: 0 });
   const uniforms = useMemo(() => ({
-    uTime: { value: 0 }, uMorph: { value: 0 }, uSize: { value: 3.6 }, uPR: { value: 1 }, uDim: { value: 1 }, uMouse: { value: new THREE.Vector2(99, 99) }, uLight: { value: 0 },
+    uTime: { value: 0 }, uMorph: { value: 0 }, uSize: { value: 3.6 }, uPR: { value: 1 }, uDim: { value: 1 }, uMouse: { value: new THREE.Vector2(99, 99) }, uLight: { value: 0 }, uAccent: { value: new THREE.Vector3(...accent) },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);
 
+  useEffect(() => { (uniforms.uAccent.value as THREE.Vector3).set(...accent); }, [accent, uniforms]);
   useEffect(() => { sceneState.ready = true; return () => { sceneState.ready = false; }; }, []);
 
   useFrame((state, dtRaw) => {
@@ -88,7 +91,7 @@ export function Particles({ count }: { count: number }) {
     const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     const target = isHome ? p * 3 : ROUTE_MORPH[sceneState.route.split("/")[1]] ?? 1;
     s.morph = damp(s.morph, target, isHome ? 4.5 : 2.2, dt);
-    const heroDim = isHome ? 1 - Math.min(1, window.scrollY / (window.innerHeight * 1.1)) * 0.6 : 0.36;
+    const heroDim = isHome ? 1 - Math.min(1, window.scrollY / (window.innerHeight * 1.1)) * 0.72 : 0.34;
     const narrow = viewport.aspect < 0.9;
     s.dim = damp(s.dim, narrow && !isHome ? 0.3 : heroDim * (narrow ? 0.8 : 1), 3, dt);
     u.uSize.value = narrow ? 1.7 : 3.6;

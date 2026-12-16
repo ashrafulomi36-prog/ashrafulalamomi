@@ -32,6 +32,12 @@ export function normalizeValue(f: FieldDef, raw: unknown): unknown {
       if (n < 0) throw new FieldError(`${f.label} cannot be negative`);
       return n;
     }
+    case "color": {
+      if (empty) return "";
+      const v = String(raw).trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(v)) throw new FieldError(`${f.label} must be a hex colour like #f0a95b`);
+      return v.toLowerCase();
+    }
     case "bool": return raw === true || raw === "true";
     case "select": {
       if (empty) { if (f.options?.some((o) => o.value === "")) return ""; if (f.nullable) return null; if (f.required) throw new FieldError(`${f.label} is required`); return f.options?.[0]?.value ?? ""; }

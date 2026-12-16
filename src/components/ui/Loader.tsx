@@ -11,8 +11,8 @@ export function Loader() {
     try { seen = sessionStorage.getItem("omi-intro") === "1"; } catch {}
     if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { setPhase("gone"); return; }
     try { sessionStorage.setItem("omi-intro", "1"); } catch {}
-    const c = animate(0, 100, { duration: 1.1, ease: [0.4, 0, 0.2, 1], onUpdate: (v) => { if (num.current) num.current.textContent = String(Math.round(v)).padStart(3, "0"); } });
-    const t1 = setTimeout(() => setPhase("out"), 1250), t2 = setTimeout(() => setPhase("gone"), 2150);
+    const c = animate(0, 100, { duration: 0.7, ease: [0.4, 0, 0.2, 1], onUpdate: (v) => { if (num.current) num.current.textContent = String(Math.round(v)).padStart(3, "0"); } });
+    const t1 = setTimeout(() => setPhase("out"), 800), t2 = setTimeout(() => setPhase("gone"), 1500);
     return () => { c.stop(); clearTimeout(t1); clearTimeout(t2); };
   }, []);
   if (phase === "gone") return null;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCategories, getProjects } from "@/lib/data";
+import { getCategories, getProjects, getSettings } from "@/lib/data";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { WorkFilter } from "@/components/portfolio/WorkFilter";
 
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 
 export default async function WorkPage() {
   const [projects, categories] = await Promise.all([getProjects(), getCategories()]);
+  const { pages } = await getSettings();
   const published = projects.filter((p) => p.is_published);
   return (
     <>
-      <PageHeader index="02" label="Selected work" title="Projects built to solve real problems."
-        intro="Web applications, AI products and automation. Each one started with a problem, not a template." />
+      <PageHeader index="02" label="Selected work" title={pages.work_title || "Things I’ve built."} intro={pages.work_intro || "Each one started with a problem."} />
       <section className="section container-x">
         {published.length === 0
           ? <p className="card p-8 text-muted">Projects will appear here once they are published from the admin dashboard.</p>

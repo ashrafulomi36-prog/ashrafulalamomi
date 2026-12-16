@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { brief } from "@/lib/ui";
 import Image from "next/image";
 import Link from "next/link";
 import { Download, FileText } from "lucide-react";
-import { getAbout, getAchievements, getCv, getEducation, getSkills, getTestimonials } from "@/lib/data";
+import { getAbout, getAchievements, getCv, getEducation, getSkills, getTestimonials, getSettings } from "@/lib/data";
 import { safeUrl } from "@/lib/utils/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -19,16 +20,19 @@ export const metadata: Metadata = {
 const SKILL_ORDER = ["Programming", "Frontend", "Backend", "Database", "AI & Machine Learning", "Automation", "Deployment & Tools"];
 
 export default async function AboutPage() {
-  const [about, education, achievements, skills, cv, testimonials] = await Promise.all([getAbout(), getEducation(), getAchievements(), getSkills(), getCv(), getTestimonials()]);
+  const [about, education, achievements, skills, cv, testimonials, settings] = await Promise.all([getAbout(), getEducation(), getAchievements(), getSkills(), getCv(), getTestimonials(), getSettings()]);
   const vis = (k: string) => about?.section_visibility?.[k] !== false;
   const grouped = SKILL_ORDER.map((c) => ({ c, items: skills.filter((s) => s.category === c) })).filter((g) => g.items.length > 0);
   const beyondUrl = safeUrl(about?.beyond_url);
   return (
     <>
-      <PageHeader index="06" label="About" title={about?.headline || "Problems first. Then software."} />
+      <PageHeader index="06" label="About" title={settings.pages.about_title || about?.headline || "Problems first. Then software."} intro={settings.pages.about_intro || undefined} />
       <section className="section container-x">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-          <Reveal><RichText text={about?.biography ?? ""} className="text-lg" /></Reveal>
+          <Reveal>
+            {(() => { const bio = about?.biography ?? ""; const first = bio.split(/\n\s*\n/)[0] ?? ""; const short = brief(first, 260, settings.appearance.short_copy !== false); const more = bio.length > short.length + 5;
+              return <><RichText text={short} className="text-lg" />{more && <details className="group mt-4"><summary className="inline-flex cursor-pointer list-none items-center gap-1 text-accent [&::-webkit-details-marker]:hidden">Read more<span className="transition-transform group-open:rotate-45" aria-hidden>+</span></summary><div className="mt-4"><RichText text={bio} className="text-base text-muted" /></div></details>}</>; })()}
+          </Reveal>
           {about?.profile_image_url && (
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-line"><Image src={about.profile_image_url} alt={about.profile_image_alt || "Ashraful Alam Omi"} fill sizes="(min-width:1024px) 30vw, 100vw" className="object-cover" priority /></div>
           )}
@@ -43,7 +47,7 @@ export default async function AboutPage() {
               {education.map((e) => (
                 <li key={e.id} className="grid gap-1 py-6 md:grid-cols-[10rem_1fr] md:gap-8">
                   <span className="text-sm text-accent">{e.period}</span>
-                  <div><p className="font-display text-2xl">{e.degree}</p><p className="text-muted">{e.institution}</p>{e.details && <p className="mt-2 text-sm text-muted">{e.details}</p>}</div>
+                  <div><p className="font-display text-2xl">{e.degree}</p><p className="text-muted">{e.institution}</p></div>
                 </li>
               ))}
             </ul>
@@ -62,7 +66,7 @@ export default async function AboutPage() {
                   <p className="text-xs uppercase tracking-widest text-muted">{[a.year, a.category].filter(Boolean).join(" · ")}</p>
                   <h3 className="font-display mt-1 text-2xl">{a.title}</h3>
                   {a.organization && <p className="text-sm text-accent">{a.organization}</p>}
-                  {a.description && <p className="mt-2 max-w-2xl text-sm text-muted">{a.description}</p>}
+                  
                 </Reveal>
               ))}
             </ol>
@@ -71,9 +75,9 @@ export default async function AboutPage() {
       )}
 
       {vis("skills") && grouped.length > 0 && (
-        <section className="section border-t border-line" aria-labelledby="skills">
+        <section id="skills" className="section scroll-mt-16 border-t border-line" aria-labelledby="skills-h">
           <div className="container-x">
-            <SectionHeading label="Technical expertise" title={<span id="skills">What I work with</span>} />
+            <SectionHeading label="Technical expertise" title={<span id="skills-h">What I work with</span>} />
             <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-[var(--line)] md:grid-cols-2">
               {grouped.map((g) => (
                 <div key={g.c} className="bg-surface p-6">
@@ -89,9 +93,9 @@ export default async function AboutPage() {
       {vis("research") && (about?.research_interests?.length ?? 0) > 0 && (
         <section className="section border-t border-line" aria-labelledby="res">
           <div className="container-x">
-            <SectionHeading label="Research interests" title={<span id="res">Making AI more dependable</span>} intro={about?.research_intro} />
+            <SectionHeading label="Research interests" title={<span id="res">Making AI more dependable</span>} />
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {about!.research_interests.map((r) => <li key={r.title} className="card p-5"><p className="font-display text-xl">{r.title}</p>{r.description && <p className="mt-1 text-sm text-muted">{r.description}</p>}</li>)}
+              {about!.research_interests.map((r) => <li key={r.title} className="card p-5"><p className="font-display text-xl">{r.title}</p>{r.description && <p className="mt-1 line-clamp-2 text-sm text-fg/75">{brief(r.description, 70)}</p>}</li>)}
             </ul>
           </div>
         </section>
@@ -101,7 +105,7 @@ export default async function AboutPage() {
         <section className="section border-t border-line" aria-labelledby="beyond">
           <div className="container-x grid gap-6 lg:grid-cols-[1fr_1.4fr]">
             <div><p className="eyebrow">Beyond development</p><h2 id="beyond" className="h2 font-display mt-3">{about.beyond_title}</h2></div>
-            <div><p className="text-lg text-muted">{about.beyond_body}</p>{beyondUrl && <a className="link-arrow mt-5" href={beyondUrl} target="_blank" rel="noopener noreferrer">Visit ↗</a>}</div>
+            <div><p className="text-lg text-fg/80">{brief(about.beyond_body, 130, settings.appearance.short_copy !== false)}</p>{beyondUrl && <a className="link-arrow mt-5" href={beyondUrl} target="_blank" rel="noopener noreferrer">Visit ↗</a>}</div>
           </div>
         </section>
       )}

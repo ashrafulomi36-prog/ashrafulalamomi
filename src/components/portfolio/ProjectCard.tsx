@@ -1,3 +1,4 @@
+import { brief } from "@/lib/ui";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Award } from "lucide-react";
@@ -35,10 +36,10 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
           {project.award && <span className="chip chip-accent"><Award size={12} aria-hidden />{project.award}</span>}
         </div>
         <h3 className="h3 font-display"><Link href={`/work/${project.slug}`} className="hover:text-accent">{project.title}</Link></h3>
-        <p className="mt-2 line-clamp-2 text-sm text-muted">{project.short_description}</p>
+        <p className="mt-2 line-clamp-2 text-sm text-muted">{brief(project.short_description, 70)}</p>
         {project.technologies.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
-            {project.technologies.slice(0, 4).map((t) => <li key={t} className="chip">{t}</li>)}
+            {project.technologies.slice(0, 3).map((t) => <li key={t} className="chip">{t}</li>)}
           </ul>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 text-sm">

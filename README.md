@@ -112,3 +112,12 @@ intro curtain, pinned 3D project reel (`WorkReel`), stacked capability cards wit
 - Starts ~1.8 s after load so it never blocks first paint. Disabled automatically for reduced-motion, Save-Data and no-WebGL devices (the CSS design remains).
 - Fewer particles on phones / low-memory devices. Tune counts in `SceneRoot.tsx`, shapes in `shapes.ts`, colours/behaviour in `Particles.tsx`.
 - Stack added: `three`, `@react-three/fiber`, `lenis`.
+
+
+## What the owner can change from the admin (/control-room → Settings)
+- **Look & motion:** accent colour (also tints the 3D particles), animation speed (fast / normal / off), short-text mode, 3D background on/off, the word the particles form, particle amount, intro curtain, custom cursor, smooth scrolling.
+- **Home page layout:** show/hide the role line, skills banner and numbers strip; rename the numbers and section headings; edit the role line. Section visibility and all hero/capability/CTA copy are under *Homepage*.
+- **Page headings:** title and intro for Work, Services, Pricing, Quote, About and Contact.
+- **Menu labels** and header button text, navigation visibility, contact details, footer, SEO, quotation wording, logo/favicon.
+- Projects, services, pricing, skills, achievements, FAQs, testimonials, media and the CV have their own admin sections.
+Public pages cache for up to an hour but are refreshed immediately when you save in the admin.

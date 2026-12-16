@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
-import { getServices } from "@/lib/data";
+import { getServices, getSettings } from "@/lib/data";
+import { brief } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { NamedIcon } from "@/components/ui/icons";
 import { Item, Spotlight, Stagger } from "@/components/ui/motion";
@@ -14,11 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const services = await getServices();
+  const [services, settings] = await Promise.all([getServices(), getSettings()]);
+  const { pages } = settings, short = settings.appearance.short_copy !== false;
   return (
     <>
-      <PageHeader index="03" label="Services" title="Solutions, not just skills."
-        intro="Each service starts with a business problem. Pick what fits, then see transparent pricing or build an instant estimate.">
+      <PageHeader index="03" label="Services" title={pages.services_title || "What I do."} intro={pages.services_intro || "Pick one, then see pricing."}>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/pricing" className="btn btn-primary">See pricing</Link>
           <Link href="/quote" className="btn">Build a quotation<ArrowRight size={16} aria-hidden /></Link>
@@ -36,10 +37,10 @@ export default async function ServicesPage() {
                     <span className="outline-num text-6xl">{String(i + 1).padStart(2, "0")}</span>
                   </div>
                   <h2 className="h3 font-display mt-6 text-2xl">{s.title}</h2>
-                  {s.tagline && <p className="mt-2 line-clamp-2 text-muted">{s.tagline}</p>}
+                  {s.tagline && <p className="mt-2 line-clamp-2 text-fg/80">{brief(s.tagline, 70, short)}</p>}
                   {(s.service_features?.length ?? 0) > 0 && (
                     <ul className="mt-5 flex flex-wrap gap-1.5">
-                      {s.service_features!.slice(0, 6).map((f) => <li key={f.id} className="chip"><Check size={12} className="text-accent" aria-hidden />{f.label}</li>)}
+                      {s.service_features!.slice(0, 4).map((f) => <li key={f.id} className="chip"><Check size={12} className="text-accent" aria-hidden />{f.label}</li>)}
                     </ul>
                   )}
                   <details className="group mt-5 rounded-xl border border-line px-4 py-3 text-sm open:bg-surface2">

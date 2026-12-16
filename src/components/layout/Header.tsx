@@ -11,8 +11,8 @@ const ALL: { key: string; href: string; label: string }[] = [
 ];
 
 export async function Header() {
-  const { nav, general } = await getSettings();
-  const items: NavItem[] = ALL.filter((i) => nav[i.key] !== false).map(({ href, label }) => ({ href, label }));
-  const cta = nav.quote !== false ? { href: "/quote", label: "Get a quote" } : null;
+  const { nav, general, labels } = await getSettings();
+  const items: NavItem[] = ALL.filter((i) => nav[i.key] !== false).map(({ key, href, label }) => ({ href, label: labels[key] || label }));
+  const cta = nav.quote !== false ? { href: "/quote", label: labels.cta || "Get a quote" } : null;
   return <NavClient items={items} brand={general.short_name || "Omi"} cta={cta} />;
 }

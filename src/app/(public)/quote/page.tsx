@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default async function QuotePage() {
-  const [{ packages, features, maintenance, rules }, { quote }] = await Promise.all([getPricing(), getSettings()]);
+  const [{ packages, features, maintenance, rules }, settings] = await Promise.all([getPricing(), getSettings()]);
+  const { quote } = settings;
   const quotable = packages.filter((p) => p.show_in_quote);
   return (
     <>
-      <PageHeader index="05" label="Quotation builder" title="Get an instant, itemised estimate."
-        intro="Select what you need, see the price update live, then send it to me. No account, no obligation." />
+      <PageHeader index="05" label="Quotation builder" title={settings.pages.quote_title || "Instant estimate."} intro={settings.pages.quote_intro || "Pick features, watch the price update."} />
       <section className="section container-x">
         {quotable.length === 0
           ? <p className="card p-8 text-muted">The quotation builder is not available right now. Please <a className="link-arrow" href="/contact">contact me</a> directly.</p>

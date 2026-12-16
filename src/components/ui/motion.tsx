@@ -1,6 +1,9 @@
 "use client";
 import { LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, animate, useInView } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from "react";
+import { useUi } from "./UiContext";
+
+function useCalm() { const r = useReducedMotion(); const { off } = useUi(); return !!r || off; }
 
 /** Thin accent bar showing page scroll progress. */
 export function ScrollProgress() {
@@ -15,7 +18,8 @@ export function ScrollProgress() {
 
 /** Headline revealed word by word (kept as one readable h1 for assistive tech). */
 export function SplitHeading({ text, className = "", delay = 0.1 }: { text: string; className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
+  const { speed } = useUi();
   const words = text.split(" ");
   return (
     <LazyMotion features={domAnimation} strict>
@@ -26,7 +30,7 @@ export function SplitHeading({ text, className = "", delay = 0.1 }: { text: stri
               className="inline-block"
               initial={reduce ? false : { y: "110%", rotate: 4 }}
               animate={{ y: 0, rotate: 0 }}
-              transition={{ duration: 0.7, delay: delay + i * 0.045, ease: [0.2, 0.7, 0.2, 1] }}
+              transition={{ duration: 0.45 * speed, delay: delay * speed + i * 0.025 * speed, ease: [0.2, 0.7, 0.2, 1] }}
             >
               {w}&nbsp;
             </m.span>
@@ -51,7 +55,7 @@ export function Spotlight({ children, className = "" }: { children: ReactNode; c
 
 /** 3D tilt on hover. */
 export function Tilt({ children, className = "", max = 7 }: { children: ReactNode; className?: string; max?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const ref = useRef<HTMLDivElement>(null);
   const rx = useMotionValue(0), ry = useMotionValue(0);
   const sx = useSpring(rx, { stiffness: 200, damping: 18 }), sy = useSpring(ry, { stiffness: 200, damping: 18 });
@@ -73,7 +77,7 @@ export function Tilt({ children, className = "", max = 7 }: { children: ReactNod
 
 /** Wrapper that nudges its child toward the pointer. */
 export function Magnetic({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const ref = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0), y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 16 }), sy = useSpring(y, { stiffness: 220, damping: 16 });
@@ -99,11 +103,11 @@ export function Magnetic({ children, className = "" }: { children: ReactNode; cl
 export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [v, setV] = useState(reduce ? to : 0);
   useEffect(() => {
     if (!inView || reduce) return;
-    const c = animate(0, to, { duration: 1.2, ease: "easeOut", onUpdate: (n) => setV(Math.round(n)) });
+    const c = animate(0, to, { duration: 0.8, ease: "easeOut", onUpdate: (n) => setV(Math.round(n)) });
     return () => c.stop();
   }, [inView, to, reduce]);
   return <span ref={ref}>{v}{suffix}</span>;
@@ -122,8 +126,8 @@ export function Parallax({ children, offset = 40, className = "" }: { children: 
 }
 
 /** Container that staggers its Item children in on scroll. */
-export function Stagger({ children, className = "", gap = 0.08 }: { children: ReactNode; className?: string; gap?: number }) {
-  const reduce = useReducedMotion();
+export function Stagger({ children, className = "", gap = 0.05 }: { children: ReactNode; className?: string; gap?: number }) {
+  const reduce = useCalm();
   return (
     <LazyMotion features={domAnimation} strict>
       <m.div className={className} initial={reduce ? false : "hidden"} whileInView="show" viewport={{ once: true, margin: "0px 0px -10% 0px" }} variants={{ show: { transition: { staggerChildren: gap } } }}>{children}</m.div>
@@ -133,7 +137,7 @@ export function Stagger({ children, className = "", gap = 0.08 }: { children: Re
 export function Item({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <LazyMotion features={domAnimation} strict>
-      <m.div className={className} variants={{ hidden: { opacity: 0, y: 28, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.2, 0.7, 0.2, 1] } } }}>{children}</m.div>
+      <m.div className={className} variants={{ hidden: { opacity: 0, y: 28, scale: 0.97 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: [0.2, 0.7, 0.2, 1] } } }}>{children}</m.div>
     </LazyMotion>
   );
 }

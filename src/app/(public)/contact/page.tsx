@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import { getSettings } from "@/lib/data";
+import { brief } from "@/lib/ui";
 import { safeUrl, whatsappLink } from "@/lib/utils/site";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ContactForm } from "@/components/portfolio/ContactForm";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const { contact } = await getSettings();
+  const { contact, pages } = await getSettings();
   const links = [
     { href: safeUrl(contact.linkedin), label: "LinkedIn", Icon: LinkedinIcon },
     { href: safeUrl(contact.github), label: "GitHub", Icon: GithubIcon },
@@ -23,7 +24,7 @@ export default async function ContactPage() {
   ].filter((l) => l.href);
   return (
     <>
-      <PageHeader index="07" label="Contact" title="Let’s talk about your project." intro={contact.intro || undefined} />
+      <PageHeader index="07" label="Contact" title={pages.contact_title || "Let’s talk."} intro={pages.contact_intro_short || brief(contact.intro, 80) || undefined} />
       <section className="section container-x grid gap-12 lg:grid-cols-[1.3fr_1fr]">
         <ContactForm turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined} />
         <aside className="grid content-start gap-8">

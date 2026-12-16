@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function PricingPage() {
-  const [{ packages, maintenance, faqs }, { quote }] = await Promise.all([getPricing(), getSettings()]);
+  const [{ packages, maintenance, faqs }, settings] = await Promise.all([getPricing(), getSettings()]);
+  const { quote } = settings;
   const visible = packages.filter((p) => p.show_on_pricing);
   const web = visible.filter((p) => p.category === "website");
   const auto = visible.filter((p) => p.category === "automation");
@@ -25,8 +26,7 @@ export default async function PricingPage() {
 
   return (
     <>
-      <PageHeader index="04" label="Pricing" title="Clear prices. No surprises."
-        intro="All prices are starting prices in BDT. Final cost depends on scope and is confirmed after I review your requirements. Hosting, domains and third-party fees are always separate.">
+      <PageHeader index="04" label="Pricing" title={settings.pages.pricing_title || "Clear prices."} intro={settings.pages.pricing_intro || "Starting prices in BDT. Hosting and domains are separate."}>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/quote" className="btn btn-primary">Build your own quotation<ArrowRight size={16} aria-hidden /></Link>
           <Link href="/contact" className="btn">Discuss a custom project</Link>
@@ -42,8 +42,12 @@ export default async function PricingPage() {
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4 [&:has(>:nth-child(3):last-child)]:xl:grid-cols-3">
               {g.list.map((p, i) => <Reveal key={p.id} delay={i * 0.06} className="h-full"><PackageCard pkg={p} /></Reveal>)}
             </div>
-            {g.id === "auto" && <p className="mt-6 max-w-3xl text-sm text-muted">Complex multi-system solutions receive a custom quote. AI API usage, hosting and external software subscriptions are not automatically included.</p>}
-            {g.id === "web" && <p className="mt-6 max-w-3xl text-sm text-muted">{quote.exclusions}</p>}
+            {(g.id === "auto" || g.id === "web") && (
+              <details className="group mt-6 max-w-3xl text-sm text-muted">
+                <summary className="cursor-pointer list-none text-accent [&::-webkit-details-marker]:hidden">What’s not included <span className="inline-block transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
+                <p className="mt-2">{g.id === "auto" ? "Complex multi-system solutions receive a custom quote. AI API usage, hosting and external software subscriptions are not automatically included." : quote.exclusions}</p>
+              </details>
+            )}
           </div>
         </section>
       ))}
@@ -52,7 +56,7 @@ export default async function PricingPage() {
         <section className="section border-b border-line" aria-labelledby="care">
           <div className="container-x">
             <SectionHeading index="D" label="Monthly maintenance" title={<span id="care">Keep it healthy after launch</span>}
-              intro="Recurring monthly plans for upkeep and support. Major new features, redesigns, additional pages, paid services and extensive development are quoted separately — maintenance is never unlimited development." />
+              intro="Monthly upkeep. New features are quoted separately." />
             <div className="grid gap-6 md:grid-cols-3">
               {maintenance.map((m) => (
                 <Reveal key={m.id} className="h-full">
@@ -60,12 +64,19 @@ export default async function PricingPage() {
                     {m.is_recommended && <span className="chip chip-accent absolute -top-3 left-6 bg-bg">Most chosen</span>}
                     <h3 className="h3 font-display">{m.name}</h3>
                     <p className="mt-5"><span className="font-display text-4xl">{formatBDT(m.price)}</span><span className="ml-2 text-xs text-muted">per month · recurring</span></p>
-                    {m.description && <p className="mt-3 text-sm text-muted">{m.description}</p>}
-                    {m.included_hours && <p className="mt-3 text-sm"><span className="text-muted">Included time: </span>{m.included_hours}</p>}
+                    {m.included_hours && <p className="mt-3 text-sm"><span className="text-muted">Included: </span>{m.included_hours}</p>}
                     <ul className="mt-5 grid gap-2.5 border-t border-line pt-5 text-sm">
-                      {m.includes.map((i) => <li key={i} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />{i}</li>)}
-                      {m.excludes.map((i) => <li key={i} className="flex gap-2.5 text-muted"><X size={15} className="mt-0.5 shrink-0" aria-hidden /><span><span className="sr-only">Not included: </span>{i}</span></li>)}
+                      {m.includes.slice(0, 3).map((i) => <li key={i} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />{i}</li>)}
                     </ul>
+                    {(m.includes.length > 3 || m.excludes.length > 0) && (
+                      <details className="group mt-4 text-sm">
+                        <summary className="flex cursor-pointer list-none items-center gap-1 text-accent [&::-webkit-details-marker]:hidden">Full details<span className="transition-transform group-open:rotate-45" aria-hidden>+</span></summary>
+                        <ul className="mt-3 grid gap-2.5">
+                          {m.includes.slice(3).map((i) => <li key={i} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />{i}</li>)}
+                          {m.excludes.map((i) => <li key={i} className="flex gap-2.5 text-muted"><X size={15} className="mt-0.5 shrink-0" aria-hidden /><span><span className="sr-only">Not included: </span>{i}</span></li>)}
+                        </ul>
+                      </details>
+                    )}
                   </article>
                 </Reveal>
               ))}
@@ -77,7 +88,7 @@ export default async function PricingPage() {
       <section className="section border-b border-line">
         <div className="container-x">
           <div className="card flex flex-wrap items-center justify-between gap-6 p-8 md:p-12">
-            <div className="max-w-xl"><h2 className="h2 font-display">Need something specific?</h2><p className="lead mt-3">Pick exactly the features you need in the quotation builder, or describe a fully custom project.</p></div>
+            <div className="max-w-xl"><h2 className="h2 font-display">Need something specific?</h2></div>
             <div className="flex flex-wrap gap-3"><Link href="/quote" className="btn btn-primary">Open quotation builder</Link><Link href="/contact" className="btn">Contact me</Link></div>
           </div>
         </div>
